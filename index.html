@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feijoada Solidária</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        :root {
+            --preto-feijao: #1A1A1A;
+            --preto-card: #262626;
+            --verde-couve: #2E5A1C;
+            --verde-destaque: #3E8E41;
+            --ouro-torresmo: #D4AF37;
+            --ouro-claro: #F3E5AB;
+            --branco: #FFFFFF;
+            --cinza-claro: #F5F5F5;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--preto-feijao);
+            color: var(--branco);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            background-color: var(--preto-card);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            border: 2px solid var(--verde-couve);
+            margin-bottom: 20px;
+        }
+
+        /* Cabeçalho */
+        .app-header {
+            background: linear-gradient(135deg, var(--preto-feijao), var(--verde-couve));
+            padding: 20px;
+            text-align: center;
+            border-bottom: 3px solid var(--ouro-torresmo);
+            position: relative;
+        }
+
+        .logo-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 5px;
+        }
+
+        .app-title {
+            font-size: 1.6rem;
+            color: var(--ouro-torresmo);
+            text-transform: uppercase;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+        }
+
+        .event-date {
+            font-size: 0.9rem;
+            color: var(--ouro-claro);
+            font-weight: 600;
+            background-color: rgba(0,0,0,0.4);
+            padding: 4px 12px;
+            border-radius: 50px;
+            display: inline-block;
+        }
+
+        /* Navegação por Abas */
+        .tab-navigation {
+            display: flex;
+            background-color: #111;
+            border-bottom: 1px solid var(--verde-couve);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 15px;
+            background: none;
+            border: none;
+            color: #888;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab-btn.active {
+            color: var(--ouro-torresmo);
+            background-color: var(--preto-card);
+            border-bottom: 3px solid var(--ouro-torresmo);
+        }
+
+        /* Conteúdo das Telas */
+        .tab-content {
+            padding: 20px;
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Formulários */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--ouro-claro);
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--verde-couve);
+            background-color: var(--preto-feijao);
+            color: var(--branco);
+            font-size: 1rem;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--ouro-torresmo);
+            box-shadow: 0 0 5px rgba(212, 175, 55, 0.5);
+        }
+
+        .readonly-box {
+            background-color: #151515;
+            border: 1px dashed var(--ouro-torresmo);
+        }
+
+        .flex-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* Botões */
+        .btn-submit {
+            width: 100%;
+            padding: 15px;
+            background-color: var(--verde-couve);
+            color: var(--branco);
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            text-transform: uppercase;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            background-color: var(--verde-destaque);
+            color: var(--ouro-torresmo);
+        }
+
+        /* Modal / Área do QR Code */
+        .qr-container {
+            display: none;
+            background-color: #151515;
+            border: 2px solid var(--ouro-torresmo);
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .qr-box {
+            background: white;
+            padding: 10px;
+            display: inline-block;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+
+        /* Dashboard */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .metric-card {
+            background-color: var(--preto-feijao);
+            border: 1px solid var(--verde-couve);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .metric-card i {
+            font-size: 1.5rem;
+            color: var(--ouro-torresmo);
+            margin-bottom: 5px;
+        }
+
+        .metric-value {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--branco);
+            margin-top: 5px;
+        }
+
+        /* Listagem de Vendas */
+        .sales-list-container {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .sale-item {
+            background-color: var(--preto-feijao);
+            border-left: 4px solid var(--ouro-torresmo);
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sale-info h4 {
+            color: var(--ouro-claro);
+            font-size: 0.95rem;
+            margin-bottom: 3px;
+        }
+
+        .sale-info p {
+            font-size: 0.8rem;
+            color: #aaa;
+        }
+
+        .sale-badge {
+            background-color: var(--verde-couve);
+            padding: 5px 10px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <header class="app-header">
+            <div class="logo-container">
+                <svg width="45" height="45" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse cx="50" cy="50" rx="35" ry="45" fill="#1A1A1A" stroke="#D4AF37" stroke-width="4"/>
+                    <ellipse cx="38" cy="40" rx="5" ry="8" fill="#FFF"/>
+                    <circle cx="38" cy="42" r="3" fill="#000"/>
+                    <ellipse cx="62" cy="40" rx="5" ry="8" fill="#FFF"/>
+                    <circle cx="62" cy="42" r="3" fill="#000"/>
+                    <path d="M 35 60 Q 50 80 65 60" fill="none" stroke="#D4AF37" stroke-width="4" stroke-linecap="round"/>
+                    <ellipse cx="28" cy="58" rx="4" ry="2" fill="#FF8888"/>
+                    <ellipse cx="72" cy="58" rx="4" ry="2" fill="#FF8888"/>
+                    <path d="M 25 20 Q 15 10 30 5" fill="none" stroke="#2E5A1C" stroke-width="3"/>
+                </svg>
+                <h1 class="app-title">Feijoada Solidária</h1>
+            </div>
+            <div class="event-date">📅 Evento: 27/12/2026</div>
+        </header>
+
+        <nav class="tab-navigation">
+            <button class="tab-btn active" onclick="switchTab('caixa')">
+                <i class="fa-solid fa-cash-register"></i> Caixa
+            </button>
+            <button class="tab-btn" onclick="switchTab('dashboard'); updateDashboard();">
+                <i class="fa-solid fa-chart-line"></i> Dashboard
+            </button>
+        </nav>
+
+        <div id="caixa" class="tab-content active">
+            <form id="form-venda" onsubmit="registrarVenda(event)">
+                <div class="form-group">
+                    <label>Nome do Cliente</label>
+                    <input type="text" id="cliente" class="form-control" required placeholder="Digite o nome completo">
+                </div>
+
+                <div class="form-group">
+                    <label>CPF / RG</label>
+                    <input type="text" id="documento" class="form-control" required placeholder="000.000.000-00">
+                </div>
+
+                <div class="flex-row">
+                    <div class="form-group" style="flex: 1;">
+                        <label>Data</label>
+                        <input type="text" id="data-auto" class="form-control readonly-box" readonly>
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>Dia da Semana</label>
+                        <input type="text" id="dia-auto" class="form-control readonly-box" readonly>
+                    </div>
+                </div>
+
+                <div class="flex-row">
+                    <div class="form-group" style="flex: 1;">
+                        <label>Quantidade</label>
+                        <input type="number" id="quantidade" class="form-control" min="1" value="1" required oninput="calcularTotal()">
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>Preço Unitário</label>
+                        <input type="text" class="form-control readonly-box" value="R$ 40,00" readonly>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Valor Total</label>
+                    <input type="text" id="valor-total" class="form-control readonly-box" style="color: var(--ouro-torresmo); font-weight: bold; font-size: 1.2rem;" value="R$ 40,00" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label>Forma de Pagamento</label>
+                    <select id="forma-pagamento" class="form-control" required onchange="verificarPix()">
+                        <option value="PIX">PIX</option>
+                        <option value="DINHEIRO">Dinheiro</option>
+                        <option value="CARTÃO DE CRÉDITO">Cartão de Crédito</option>
+                        <option value="CARTÃO DE DÉBITO">Cartão de Débito</option>
+                    </select>
+                </div>
+
+                <div id="pix-container" class="qr-container" style="display: block;">
+                    <p style="color: var(--ouro-torresmo); font-weight: bold;">Chave PIX: 92 99422-5758</p>
+                    <div class="qr-box">
+                        <div id="qrcode"></div>
+                    </div>
+                    <p style="font-size: 0.8rem; color: #aaa;">Escaneie para realizar o pagamento</p>
+                </div>
+
+                <button type="submit" class="btn-submit">Confirmar e Registrar</button>
+            </form>
+        </div>
+
+        <div id="dashboard" class="tab-content">
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <i class="fa-solid fa-utensils"></i>
+                    <p style="color: #aaa; font-size: 0.85rem;">Total Feijoadas</p>
+                    <div id="total-marmitas" class="metric-value">0</div>
+                </div>
+                <div class="metric-card">
+                    <i class="fa-solid fa-hand-holding-dollar"></i>
+                    <p style="color: #aaa; font-size: 0.85rem;">Total Arrecadado</p>
+                    <div id="total-faturamento" class="metric-value" style="color: var(--ouro-torresmo);">R$ 0,00</div>
+                </div>
+            </div>
+
+            <h3 style="color: var(--ouro-torresmo); margin-bottom: 10px; font-size: 1.1rem; border-bottom: 1px solid var(--verde-couve); padding-bottom: 5px;">Lista de Compradores</h3>
+            <div class="sales-list-container" id="lista-vendas">
+                </div>
+        </div>
+    </div>
+
+    <script>
+        const PRECO_UNITARIO = 40.00;
+        const CHAVE_PIX = "92994225758";
+        let qrcodeInstance = null;
+
+        // Atualizar data e dia automaticamente ao carregar
+        function inicializarData() {
+            const diasSemana = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
+            const hoje = new Date();
+            
+            const dia = String(hoje.getDate()).padStart(2, '0');
+            const mes = String(hoje.getMonth() + 1).padStart(2, '0');
+            const ano = hoje.getFullYear();
+            
+            document.getElementById('data-auto').value = `${dia}/${mes}/${ano}`;
+            document.getElementById('dia-auto').value = diasSemana[hoje.getDay()];
+        }
+
+        function calcularTotal() {
+            const qtd = parseInt(document.getElementById('quantidade').value) || 0;
+            const total = qtd * PRECO_UNITARIO;
+            document.getElementById('valor-total').value = `R$ ${total.toFixed(2).replace('.', ',')}`;
+            
+            if(document.getElementById('forma-pagamento').value === "PIX") {
+                gerarQrCodePix(total);
+            }
+        }
+
+        function verificarPix() {
+            const forma = document.getElementById('forma-pagamento').value;
+            const container = document.getElementById('pix-container');
+            if (forma === "PIX") {
+                container.style.display = "block";
+                calcularTotal();
+            } else {
+                container.style.display = "none";
+            }
+        }
+
+        function gerarQrCodePix(valor) {
+            const qrElement = document.getElementById("qrcode");
+            qrElement.innerHTML = "";
+            
+            // String simples de PIX copia e cola estático com descrição básica
+            const textoPix = `00020101021126360014BR.GOV.BCB.PIX0114${CHAVE_PIX}5204000053039865405${valor.toFixed(2)}5802BR5917FeijoadaSolidaria6001A62070503***6304`;
+
+            if(!qrcodeInstance) {
+                qrcodeInstance = new QRCode(qrElement, {
+                    text: textoPix,
+                    width: 140,
+                    height: 140,
+                    colorDark : "#000000",
+                    colorLight : "#ffffff",
+                    correctLevel : QRCode.CorrectLevel.M
+                });
+            } else {
+                qrcodeInstance.clear();
+                qrcodeInstance.makeCode(textoPix);
+            }
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        function registrarVenda(e) {
+            e.preventDefault();
+            
+            const cliente = document.getElementById('cliente').value;
+            const documento = document.getElementById('documento').value;
+            const data = document.getElementById('data-auto').value;
+            const qtd = parseInt(document.getElementById('quantidade').value);
+            const forma = document.getElementById('forma-pagamento').value;
+            const total = qtd * PRECO_UNITARIO;
+
+            const novaVenda = { cliente, documento, data, qtd, forma, total };
+
+            // Salvar no localStorage (banco local do navegador)
+            let vendas = JSON.parse(localStorage.getItem('vendas_feijoada')) || [];
+            vendas.unshift(novaVenda); // Coloca a mais recente no topo
+            localStorage.setItem('vendas_feijoada', JSON.stringify(vendas));
+
+            alert('Venda registrada com sucesso!');
+            
+            // Limpa o formulário para a próxima venda
+            document.getElementById('form-venda').reset();
+            inicializarData();
+            document.getElementById('quantidade').value = "1";
+            calcularTotal();
+            verificarPix();
+        }
+
+        function updateDashboard() {
+            let vendas = JSON.parse(localStorage.getItem('vendas_feijoada')) || [];
+            
+            let totalMarmitas = 0;
+            let totalFaturamento = 0;
+            const listaElement = document.getElementById('lista-vendas');
+            
+            listaElement.innerHTML = "";
+
+            vendas.forEach(venda => {
+                totalMarmitas += venda.qtd;
+                totalFaturamento += venda.total;
+
+                const item = document.createElement('div');
+                item.className = 'sale-item';
+                item.innerHTML = `
+                    <div class="sale-info">
+                        <h4>${venda.cliente}</h4>
+                        <p>Qtd: ${venda.qtd}x | ${venda.forma}</p>
+                    </div>
+                    <div class="sale-badge">
+                        R$ ${venda.total.toFixed(2).replace('.', ',')}
+                    </div>
+                `;
+                listaElement.appendChild(item);
+            });
+
+            document.getElementById('total-marmitas').innerText = totalMarmitas;
+            document.getElementById('total-faturamento').innerText = `R$ ${totalFaturamento.toFixed(2).replace('.', ',')}`;
+            
+            if(vendas.length === 0) {
+                listaElement.innerHTML = `<p style="text-align:center; color:#666; font-size:0.9rem; padding:20px;">Nenhuma venda realizada ainda.</p>`;
+            }
+        }
+
+        // Execuções iniciais ao carregar a página
+        window.onload = function() {
+            inicializarData();
+            calcularTotal();
+        };
+    </script>
+</body>
+</html>
